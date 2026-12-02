@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motor Monitor | Industrial Dashboard</title>
+<style>
+:root {
+  --bg:#090e17;
+  --panel:#111a28;
+  --panel2:#151f30;
+  --border:#263449;
+  --text:#edf3fc;
+  --muted:#8493a9;
+  --green:#20d69a;
+  --yellow:#f5bd45;
+  --red:#ff5265;
+  --blue:#46a5ff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+header{
+  height:76px;padding:0 5%;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+  background:#0d1420;
+}
+.logo{font-size:19px;font-weight:800;letter-spacing:1px}
+.logo span{color:var(--green)}
+.header-right{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--yellow);margin-right:7px}
+main{max-width:1400px;margin:auto;padding:35px 5%}
+.top{
+ display:flex;justify-content:space-between;align-items:center;
+ margin-bottom:28px;gap:15px;flex-wrap:wrap
+}
+h1{font-size:25px;margin:0 0 8px}
+.subtitle{color:var(--muted);font-size:13px}
+.status{
+ background:#17251f;border:1px solid #24533f;color:var(--green);
+ padding:10px 14px;border-radius:8px;font-size:12px;font-weight:bold
+}
+.section-title{font-size:13px;color:var(--muted);letter-spacing:1.5px;margin:28px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:22px;min-height:165px;
+}
+.card-head{display:flex;justify-content:space-between;align-items:center}
+.card-label{font-size:13px;color:var(--muted)}
+.icon{font-size:20px}
+.value{font-size:35px;font-weight:700;margin:22px 0 8px}
+.unit{font-size:15px;color:var(--muted);font-weight:normal}
+.card-foot{font-size:11px;color:var(--muted)}
+.green{color:var(--green)}
+.blue{color:var(--blue)}
+.yellow{color:var(--yellow)}
+.red{color:var(--red)}
+.grid-bottom{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:12px;padding:22px;min-width:0
+}
+.panel h3{font-size:14px;margin:0 0 20px}
+.chart{height:210px;position:relative}
+canvas{width:100%;height:100%}
+.info-row{
+ display:flex;justify-content:space-between;padding:15px 0;
+ border-bottom:1px solid var(--border);font-size:13px
+}
+.info-row:last-child{border:0}
+.info-row span:first-child{color:var(--muted)}
+.alert{
+ margin-top:16px;background:#17251f;border:1px solid #24533f;
+ padding:15px;border-radius:9px;font-size:12px;color:var(--green)
+}
+footer{text-align:center;color:#64748b;font-size:11px;padding:25px}
+@media(max-width:800px){
+ .cards{grid-template-columns:1fr}
+ .grid-bottom{grid-template-columns:1fr}
+ header{padding:0 20px}
+ main{padding:25px 18px}
+ .value{font-size:31px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MOTOR<span>MONITOR</span></div>
+  <div class="header-right">
+    <span>ESP32 · DISPOSITIVO 01</span>
+    <span><i class="dot"></i>AGUARDANDO DADOS</span>
+  </div>
+</header>
+
+<main>
+  <div class="top">
+    <div>
+      <h1>Monitoramento do motor</h1>
+      <div class="subtitle">Painel de supervisão industrial · Sistema em desenvolvimento</div>
+    </div>
+    <div class="status"><i class="dot"></i> SISTEMA INICIALIZADO</div>
+  </div>
+
+  <div class="section-title">MONITORAMENTO EM TEMPO REAL</div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-label">TENSÃO ELÉTRICA L1</span>
+        <span class="icon blue">ϟ</span>
+      </div>
+      <div class="value blue">-- <span class="unit">V</span></div>
+      <div class="card-foot">Aguardando leitura do sensor</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-label">CORRENTE ELÉTRICA L1</span>
+        <span class="icon green">∿</span>
+      </div>
+      <div class="value green">-- <span class="unit">A</span></div>
+      <div class="card-foot">Aguardando leitura do sensor</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-label">TEMPERATURA</span>
+        <span class="icon yellow">♨</span>
+      </div>
+      <div class="value yellow">-- <span class="unit">°C</span></div>
+      <div class="card-foot">Aguardando leitura do sensor</div>
+    </div>
+  </div>
+
+  <div class="section-title">ANÁLISE E ESTADO DO EQUIPAMENTO</div>
+
+  <div class="grid-bottom">
+    <div class="panel">
+      <h3>Histórico de medições</h3>
+      <div class="chart">
+        <canvas id="chart"></canvas>
+      </div>
+      <div class="card-foot">Os gráficos serão alimentados pelas medições armazenadas no Supabase.</div>
+    </div>
+
+    <div class="panel">
+      <h3>Estado do equipamento</h3>
+      <div class="info-row"><span>Motor</span><strong>AGUARDANDO</strong></div>
+      <div class="info-row"><span>Conexão ESP32</span><strong class="yellow">PENDENTE</strong></div>
+      <div class="info-row"><span>Temperatura</span><strong class="yellow">SEM LEITURA</strong></div>
+      <div class="info-row"><span>Última atualização</span><strong>--:--:--</strong></div>
+      <div class="alert">● Painel criado. Aguardando integração com o ESP32.</div>
+    </div>
+  </div>
+</main>
+
+<footer>MOTORMONITOR · SISTEMA DE MONITORAMENTO INDUSTRIAL</footer>
+
+<script>
+const canvas = document.getElementById("chart");
+const ctx = canvas.getContext("2d");
+
+function drawChart(){
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = rect.width * ratio;
+  canvas.height = rect.height * ratio;
+  ctx.scale(ratio,ratio);
+
+  const w=rect.width, h=rect.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle="#263449";
+  ctx.lineWidth=1;
+
+  for(let i=0;i<5;i++){
+    let y=15+i*(h-30)/4;
+    ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-8,y);ctx.stroke();
+  }
+
+  ctx.fillStyle="#8493a9";
+  ctx.font="10px Arial";
+  ["100%","75%","50%","25%","0%"].forEach((v,i)=>{
+    ctx.fillText(v,2,19+i*(h-30)/4);
+  });
+
+  ctx.fillStyle="#8493a9";
+  ctx.font="11px Arial";
+  ctx.fillText("Aguardando dados...",w/2-48,h/2);
+}
+drawChart();
+window.addEventListener("resize",drawChart);
+</script>
+</body>
+</html>
