@@ -2,14 +2,6 @@
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
-  const token = req.headers.authorization;
-
-if (token !== `Bearer ${process.env.DEVICE_TOKEN}`) {
-  return res.status(401).json({
-    erro: "Nao autorizado"
-  });
-}
-
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SECRET_KEY;
 
@@ -20,6 +12,7 @@ if (token !== `Bearer ${process.env.DEVICE_TOKEN}`) {
   }
 
   // CONSULTAR AS ULTIMAS 30 MEDICOES
+  // GET não exige token
   if (req.method === "GET") {
     try {
       const resposta = await fetch(
@@ -38,7 +31,8 @@ if (token !== `Bearer ${process.env.DEVICE_TOKEN}`) {
         console.error("Erro Supabase:", detalhe);
 
         return res.status(502).json({
-          erro: "Falha ao consultar medicoes"
+          erro: "Falha ao consultar medicoes",
+          detalhe
         });
       }
 
@@ -56,7 +50,16 @@ if (token !== `Bearer ${process.env.DEVICE_TOKEN}`) {
   }
 
   // RECEBER MEDICOES DO ESP32
+  // POST continua protegido pelo token
   if (req.method === "POST") {
+    const token = req.headers.authorization;
+
+    if (token !== `Bearer ${process.env.DEVICE_TOKEN}`) {
+      return res.status(401).json({
+        erro: "Nao autorizado"
+      });
+    }
+
     const {
       tensao_l1,
       corrente_l1,
@@ -101,7 +104,8 @@ if (token !== `Bearer ${process.env.DEVICE_TOKEN}`) {
         console.error("Erro Supabase:", detalhe);
 
         return res.status(502).json({
-          erro: "Falha ao salvar medicao"
+          erro: "Falha ao salvar medicao",
+          detalhe
         });
       }
 
