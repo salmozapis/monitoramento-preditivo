@@ -16,6 +16,7 @@
   --muted:#8493a9;
   --green:#20d69a;
   --yellow:#f5bd45;
+  --orange:#ff963d;
   --red:#ff5265;
   --blue:#46a5ff;
 }
@@ -168,7 +169,9 @@ h1{font-size:25px;margin:0 0 8px}
 .green{color:var(--green)}
 .blue{color:var(--blue)}
 .yellow{color:var(--yellow)}
+.orange{color:var(--orange)}
 .red{color:var(--red)}
+.white{color:#ffffff}
 
 .grid-bottom{
   display:grid;
@@ -312,10 +315,10 @@ footer{
     <div class="card">
       <div class="card-head">
         <span class="card-label">TENSÃO ELÉTRICA L1</span>
-        <span class="icon red">ϟ</span>
+        <span class="icon blue">ϟ</span>
       </div>
 
-      <div class="value red">
+      <div class="value blue">
         <span id="voltageValue">--</span>
         <span class="unit">V</span>
       </div>
@@ -328,10 +331,10 @@ footer{
     <div class="card">
       <div class="card-head">
         <span class="card-label">CORRENTE ELÉTRICA L1</span>
-        <span class="icon yellow">∿</span>
+        <span class="icon white">∿</span>
       </div>
 
-      <div class="value yellow">
+      <div class="value white">
         <span id="currentValue">--</span>
         <span class="unit">A</span>
       </div>
@@ -344,10 +347,10 @@ footer{
     <div class="card">
       <div class="card-head">
         <span class="card-label">TEMPERATURA</span>
-        <span class="icon yellow">♨</span>
+        <span class="icon green" id="temperatureIcon">♨</span>
       </div>
 
-      <div class="value yellow">
+      <div class="value green" id="temperatureValueContainer">
         <span id="temperatureValue">--</span>
         <span class="unit">°C</span>
       </div>
@@ -372,12 +375,12 @@ footer{
 
       <div class="chart-legend">
         <div class="legend-item">
-          <span class="legend-line" style="background:#ff5265"></span>
+          <span class="legend-line" style="background:#46a5ff"></span>
           <span>Tensão (V)</span>
         </div>
 
         <div class="legend-item">
-          <span class="legend-line" style="background:#f5bd45"></span>
+          <span class="legend-line" style="background:#ffffff"></span>
           <span>Corrente (A)</span>
         </div>
       </div>
@@ -431,7 +434,7 @@ footer{
 
 const API_URL = "/api/medicoes";
 const INTERVALO_ATUALIZACAO = 2000;
-const TEMPO_LIMITE_CONEXAO = 30000;
+const TEMPO_LIMITE_CONEXAO = 15000;
 
 let medicoes = [];
 let ultimaMedicao = null;
@@ -444,6 +447,8 @@ const elementos = {
   voltage: document.getElementById("voltageValue"),
   current: document.getElementById("currentValue"),
   temperature: document.getElementById("temperatureValue"),
+  temperatureContainer: document.getElementById("temperatureValueContainer"),
+  temperatureIcon: document.getElementById("temperatureIcon"),
 
   voltageFoot: document.getElementById("voltageFoot"),
   currentFoot: document.getElementById("currentFoot"),
@@ -470,7 +475,7 @@ const elementos = {
 
 function formatarNumero(valor, casas) {
   if (valor === null || valor === undefined ||
-      !Number.isFinite(Number(valor))) {
+      valor === "" || !Number.isFinite(Number(valor))) {
     return "--";
   }
 
@@ -481,6 +486,45 @@ function formatarHorario(data) {
   if (!data) return "--:--:--";
 
   return new Date(data).toLocaleTimeString("pt-BR");
+}
+
+// =====================================================
+// CORES E ESTADO DA TEMPERATURA
+// =====================================================
+
+function atualizarCorTemperatura(temperatura) {
+
+  const valor = Number(temperatura);
+  const classes = ["green", "orange", "red"];
+
+  elementos.temperatureContainer.classList.remove(...classes);
+  elementos.temperatureIcon.classList.remove(...classes);
+  elementos.temperatureStatus.classList.remove(...classes);
+
+  if (!Number.isFinite(valor)) {
+    elementos.temperatureStatus.textContent = "SEM LEITURA";
+    elementos.temperatureStatus.classList.add("yellow");
+    return;
+  }
+
+  if (valor > 85) {
+    elementos.temperatureContainer.classList.add("red");
+    elementos.temperatureIcon.classList.add("red");
+    elementos.temperatureStatus.classList.add("red");
+    elementos.temperatureStatus.textContent = "CRÍTICO";
+
+  } else if (valor > 60) {
+    elementos.temperatureContainer.classList.add("orange");
+    elementos.temperatureIcon.classList.add("orange");
+    elementos.temperatureStatus.classList.add("orange");
+    elementos.temperatureStatus.textContent = "ALERTA";
+
+  } else {
+    elementos.temperatureContainer.classList.add("green");
+    elementos.temperatureIcon.classList.add("green");
+    elementos.temperatureStatus.classList.add("green");
+    elementos.temperatureStatus.textContent = "NORMAL";
+  }
 }
 
 // =====================================================
@@ -495,11 +539,16 @@ function atualizarIndicadores(medicao) {
   elementos.current.textContent =
     formatarNumero(medicao.corrente_l1, 3);
 
+  elementos.voltageFoot.textContent = "Última leitura recebida";
+  elementos.currentFoot.textContent = "Última leitura recebida";
+
   if (medicao.temperatura === null ||
-      medicao.temperatura === undefined) {
+      medicao.temperatura === undefined ||
+      medicao.temperatura === "") {
 
     elementos.temperature.textContent = "--";
     elementos.temperatureFoot.textContent = "Sensor sem leitura";
+    atualizarCorTemperatura(null);
 
   } else {
 
@@ -508,29 +557,12 @@ function atualizarIndicadores(medicao) {
 
     elementos.temperatureFoot.textContent =
       "Última leitura recebida";
-  }
 
-  elementos.voltageFoot.textContent = "Última leitura recebida";
-  elementos.currentFoot.textContent = "Última leitura recebida";
+    atualizarCorTemperatura(medicao.temperatura);
+  }
 
   elementos.lastUpdate.textContent =
     formatarHorario(medicao.criado_em);
-
-  const estadoTemp = medicao.estado_temperatura || "SEM LEITURA";
-
-  elementos.temperatureStatus.textContent = estadoTemp;
-
-  elementos.temperatureStatus.className = "";
-
-  if (estadoTemp === "CRITICO") {
-    elementos.temperatureStatus.classList.add("red");
-  } else if (estadoTemp === "ALERTA") {
-    elementos.temperatureStatus.classList.add("yellow");
-  } else if (estadoTemp === "NORMAL") {
-    elementos.temperatureStatus.classList.add("green");
-  } else {
-    elementos.temperatureStatus.classList.add("yellow");
-  }
 
   const corrente = Number(medicao.corrente_l1);
 
@@ -551,10 +583,13 @@ function atualizarStatusConexao(medicao) {
 
   if (!medicao || !medicao.criado_em) {
     definirStatus("waiting", "AGUARDANDO DADOS");
+
     elementos.connection.textContent = "PENDENTE";
     elementos.connection.className = "yellow";
+
     elementos.systemMessage.textContent =
       "● Aguardando a primeira medição do ESP32.";
+
     elementos.systemMessage.className = "alert warning";
     return;
   }
@@ -563,15 +598,16 @@ function atualizarStatusConexao(medicao) {
   const idade = Date.now() - horarioMedicao;
 
   if (!Number.isFinite(horarioMedicao) ||
+      idade < -5000 ||
       idade > TEMPO_LIMITE_CONEXAO) {
 
-    definirStatus("offline", "SEM COMUNICACAO RECENTE");
+    definirStatus("offline", "SEM COMUNICAÇÃO");
 
-    elementos.connection.textContent = "SEM COMUNICACAO";
+    elementos.connection.textContent = "SEM COMUNICAÇÃO";
     elementos.connection.className = "red";
 
     elementos.systemMessage.textContent =
-      "● Não há medições recentes do ESP32.";
+      "● ESP32 desconectado ou sem enviar medições há mais de 15 segundos.";
 
     elementos.systemMessage.className = "alert offline";
 
@@ -611,6 +647,14 @@ function definirStatus(tipo, texto) {
 }
 
 // =====================================================
+// VERIFICACAO PERIODICA DA CONEXAO
+// =====================================================
+
+function verificarConexao() {
+  atualizarStatusConexao(ultimaMedicao);
+}
+
+// =====================================================
 // GRAFICO DE TENSAO E CORRENTE
 // =====================================================
 
@@ -642,6 +686,12 @@ function desenharGrafico() {
 
   const dados = medicoes
     .filter(m =>
+      m.tensao_l1 !== null &&
+      m.tensao_l1 !== undefined &&
+      m.corrente_l1 !== null &&
+      m.corrente_l1 !== undefined &&
+      m.tensao_l1 !== "" &&
+      m.corrente_l1 !== "" &&
       Number.isFinite(Number(m.tensao_l1)) &&
       Number.isFinite(Number(m.corrente_l1))
     )
@@ -657,7 +707,6 @@ function desenharGrafico() {
     return;
   }
 
-  // Escalas independentes
   const tensoes = dados.map(m => Number(m.tensao_l1));
   const correntes = dados.map(m => Number(m.corrente_l1));
 
@@ -697,7 +746,7 @@ function desenharGrafico() {
   }
 
   // Eixo da tensão à esquerda
-  ctx.fillStyle = "#ff5265";
+  ctx.fillStyle = "#46a5ff";
   ctx.font = "10px Arial";
   ctx.textAlign = "right";
 
@@ -708,7 +757,7 @@ function desenharGrafico() {
   }
 
   // Eixo da corrente à direita
-  ctx.fillStyle = "#f5bd45";
+  ctx.fillStyle = "#ffffff";
   ctx.textAlign = "left";
 
   for (let i = 0; i < 5; i++) {
@@ -718,7 +767,7 @@ function desenharGrafico() {
   }
 
   // Linha da tensão
-  ctx.strokeStyle = "#ff5265";
+  ctx.strokeStyle = "#46a5ff";
   ctx.lineWidth = 2;
   ctx.beginPath();
 
@@ -733,7 +782,7 @@ function desenharGrafico() {
   ctx.stroke();
 
   // Linha da corrente
-  ctx.strokeStyle = "#f5bd45";
+  ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = 2;
   ctx.beginPath();
 
@@ -752,7 +801,7 @@ function desenharGrafico() {
     const x = calcularX(i);
     const y = calcularY(Number(medicao.tensao_l1), minV, maxV);
 
-    ctx.fillStyle = "#ff5265";
+    ctx.fillStyle = "#46a5ff";
     ctx.beginPath();
     ctx.arc(x, y, 2.8, 0, Math.PI * 2);
     ctx.fill();
@@ -763,7 +812,7 @@ function desenharGrafico() {
     const x = calcularX(i);
     const y = calcularY(Number(medicao.corrente_l1), minA, maxA);
 
-    ctx.fillStyle = "#f5bd45";
+    ctx.fillStyle = "#ffffff";
     ctx.beginPath();
     ctx.arc(x, y, 2.8, 0, Math.PI * 2);
     ctx.fill();
@@ -843,14 +892,14 @@ async function buscarMedicoes() {
 
     console.error("Erro ao buscar medições:", erro);
 
-    definirStatus("offline", "ERRO DE CONSULTA");
+    definirStatus("offline", "SEM COMUNICAÇÃO");
 
     elementos.systemMessage.textContent =
       "● Não foi possível consultar os dados. Verifique a API.";
 
     elementos.systemMessage.className = "alert offline";
 
-    elementos.connection.textContent = "ERRO NA CONSULTA";
+    elementos.connection.textContent = "SEM COMUNICAÇÃO";
     elementos.connection.className = "red";
   }
 }
@@ -864,6 +913,12 @@ buscarMedicoes();
 setInterval(
   buscarMedicoes,
   INTERVALO_ATUALIZACAO
+);
+
+// Verifica o tempo da última medição mesmo entre consultas
+setInterval(
+  verificarConexao,
+  1000
 );
 
 window.addEventListener("resize", desenharGrafico);
