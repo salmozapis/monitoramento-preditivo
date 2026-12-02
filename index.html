@@ -190,13 +190,35 @@ h1{font-size:25px;margin:0 0 8px}
 }
 
 .chart{
-  height:210px;
+  height:230px;
   position:relative
 }
 
 canvas{
   width:100%;
   height:100%
+}
+
+.chart-legend{
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-top:12px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.legend-line{
+  display:inline-block;
+  width:18px;
+  height:3px;
+  border-radius:2px;
 }
 
 .info-row{
@@ -290,10 +312,10 @@ footer{
     <div class="card">
       <div class="card-head">
         <span class="card-label">TENSÃO ELÉTRICA L1</span>
-        <span class="icon blue">ϟ</span>
+        <span class="icon red">ϟ</span>
       </div>
 
-      <div class="value blue">
+      <div class="value red">
         <span id="voltageValue">--</span>
         <span class="unit">V</span>
       </div>
@@ -306,10 +328,10 @@ footer{
     <div class="card">
       <div class="card-head">
         <span class="card-label">CORRENTE ELÉTRICA L1</span>
-        <span class="icon green">∿</span>
+        <span class="icon yellow">∿</span>
       </div>
 
-      <div class="value green">
+      <div class="value yellow">
         <span id="currentValue">--</span>
         <span class="unit">A</span>
       </div>
@@ -342,14 +364,26 @@ footer{
   <div class="grid-bottom">
 
     <div class="panel">
-      <h3>Histórico de tensão L1</h3>
+      <h3>Histórico de tensão e corrente L1</h3>
 
       <div class="chart">
         <canvas id="chart"></canvas>
       </div>
 
+      <div class="chart-legend">
+        <div class="legend-item">
+          <span class="legend-line" style="background:#ff5265"></span>
+          <span>Tensão (V)</span>
+        </div>
+
+        <div class="legend-item">
+          <span class="legend-line" style="background:#f5bd45"></span>
+          <span>Corrente (A)</span>
+        </div>
+      </div>
+
       <div class="card-foot" id="chartInfo">
-        Aguardando medições armazenadas no Supabase.
+        Aguardando medições...
       </div>
     </div>
 
@@ -396,7 +430,7 @@ footer{
 // =====================================================
 
 const API_URL = "/api/medicoes";
-const INTERVALO_ATUALIZACAO = 5000;
+const INTERVALO_ATUALIZACAO = 2000;
 const TEMPO_LIMITE_CONEXAO = 30000;
 
 let medicoes = [];
@@ -482,7 +516,6 @@ function atualizarIndicadores(medicao) {
   elementos.lastUpdate.textContent =
     formatarHorario(medicao.criado_em);
 
-  // Estado da temperatura
   const estadoTemp = medicao.estado_temperatura || "SEM LEITURA";
 
   elementos.temperatureStatus.textContent = estadoTemp;
@@ -499,7 +532,6 @@ function atualizarIndicadores(medicao) {
     elementos.temperatureStatus.classList.add("yellow");
   }
 
-  // Estado de funcionamento baseado na corrente medida
   const corrente = Number(medicao.corrente_l1);
 
   if (Number.isFinite(corrente) && corrente >= 0.10) {
@@ -551,7 +583,7 @@ function atualizarStatusConexao(medicao) {
     elementos.connection.className = "green";
 
     elementos.systemMessage.textContent =
-      "● Dados recebidos e armazenados no Supabase.";
+      "● Comunicação com o ESP32 estabelecida.";
 
     elementos.systemMessage.className = "alert";
   }
@@ -579,7 +611,7 @@ function definirStatus(tipo, texto) {
 }
 
 // =====================================================
-// GRAFICO DE HISTORICO DE TENSAO
+// GRAFICO DE TENSAO E CORRENTE
 // =====================================================
 
 const canvas = document.getElementById("chart");
@@ -600,13 +632,56 @@ function desenharGrafico() {
 
   ctx.clearRect(0, 0, w, h);
 
-  const esquerda = 42;
-  const direita = w - 10;
+  const esquerda = 48;
+  const direita = w - 48;
   const topo = 15;
   const baixo = h - 25;
 
   const largura = direita - esquerda;
   const altura = baixo - topo;
+
+  const dados = medicoes
+    .filter(m =>
+      Number.isFinite(Number(m.tensao_l1)) &&
+      Number.isFinite(Number(m.corrente_l1))
+    )
+    .slice()
+    .reverse();
+
+  if (dados.length === 0) {
+    ctx.fillStyle = "#8493a9";
+    ctx.font = "11px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("Aguardando dados...", w / 2, h / 2);
+    ctx.textAlign = "left";
+    return;
+  }
+
+  // Escalas independentes
+  const tensoes = dados.map(m => Number(m.tensao_l1));
+  const correntes = dados.map(m => Number(m.corrente_l1));
+
+  let minV = Math.min(0, ...tensoes);
+  let maxV = Math.max(...tensoes);
+
+  let minA = Math.min(0, ...correntes);
+  let maxA = Math.max(...correntes);
+
+  if (maxV === minV) maxV = minV + 10;
+  if (maxA === minA) maxA = minA + 1;
+
+  maxV += (maxV - minV) * 0.10;
+  maxA += (maxA - minA) * 0.10;
+
+  function calcularX(i) {
+    return dados.length === 1
+      ? esquerda + largura / 2
+      : esquerda + i * largura / (dados.length - 1);
+  }
+
+  function calcularY(valor, minimo, maximo) {
+    return baixo - ((valor - minimo) / (maximo - minimo)) * altura;
+  }
 
   // Grade
   ctx.strokeStyle = "#263449";
@@ -621,110 +696,93 @@ function desenharGrafico() {
     ctx.stroke();
   }
 
-  const dados = medicoes
-    .filter(m => Number.isFinite(Number(m.tensao_l1)))
-    .slice()
-    .reverse();
-
-  if (dados.length === 0) {
-
-    ctx.fillStyle = "#8493a9";
-    ctx.font = "11px Arial";
-    ctx.fillText(
-      "Aguardando dados...",
-      Math.max(5, w / 2 - 48),
-      h / 2
-    );
-
-    return;
-  }
-
-  const valores = dados.map(m => Number(m.tensao_l1));
-
-  let minimo = Math.min(...valores);
-  let maximo = Math.max(...valores);
-
-  if (minimo === maximo) {
-    minimo -= 5;
-    maximo += 5;
-  } else {
-    const margem = (maximo - minimo) * 0.15;
-    minimo -= margem;
-    maximo += margem;
-  }
-
-  // Valores do eixo vertical
-  ctx.fillStyle = "#8493a9";
+  // Eixo da tensão à esquerda
+  ctx.fillStyle = "#ff5265";
   ctx.font = "10px Arial";
   ctx.textAlign = "right";
 
   for (let i = 0; i < 5; i++) {
-    const valor = maximo - i * (maximo - minimo) / 4;
+    const valor = maxV - i * (maxV - minV) / 4;
     const y = topo + i * altura / 4;
-
-    ctx.fillText(valor.toFixed(1) + " V", esquerda - 6, y + 3);
+    ctx.fillText(valor.toFixed(0), esquerda - 7, y + 3);
   }
 
-  // Linha do grafico
-  ctx.strokeStyle = "#46a5ff";
+  // Eixo da corrente à direita
+  ctx.fillStyle = "#f5bd45";
+  ctx.textAlign = "left";
+
+  for (let i = 0; i < 5; i++) {
+    const valor = maxA - i * (maxA - minA) / 4;
+    const y = topo + i * altura / 4;
+    ctx.fillText(valor.toFixed(2), direita + 7, y + 3);
+  }
+
+  // Linha da tensão
+  ctx.strokeStyle = "#ff5265";
   ctx.lineWidth = 2;
   ctx.beginPath();
 
   dados.forEach((medicao, i) => {
+    const x = calcularX(i);
+    const y = calcularY(Number(medicao.tensao_l1), minV, maxV);
 
-    const x = dados.length === 1
-      ? esquerda + largura / 2
-      : esquerda + i * largura / (dados.length - 1);
-
-    const valor = Number(medicao.tensao_l1);
-
-    const y = baixo -
-      ((valor - minimo) / (maximo - minimo)) * altura;
-
-    if (i === 0) {
-      ctx.moveTo(x, y);
-    } else {
-      ctx.lineTo(x, y);
-    }
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   });
 
   ctx.stroke();
 
-  // Pontos
+  // Linha da corrente
+  ctx.strokeStyle = "#f5bd45";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+
   dados.forEach((medicao, i) => {
+    const x = calcularX(i);
+    const y = calcularY(Number(medicao.corrente_l1), minA, maxA);
 
-    const x = dados.length === 1
-      ? esquerda + largura / 2
-      : esquerda + i * largura / (dados.length - 1);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
 
-    const valor = Number(medicao.tensao_l1);
+  ctx.stroke();
 
-    const y = baixo -
-      ((valor - minimo) / (maximo - minimo)) * altura;
+  // Pontos da tensão
+  dados.forEach((medicao, i) => {
+    const x = calcularX(i);
+    const y = calcularY(Number(medicao.tensao_l1), minV, maxV);
 
-    ctx.fillStyle = "#46a5ff";
+    ctx.fillStyle = "#ff5265";
     ctx.beginPath();
-    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.arc(x, y, 2.8, 0, Math.PI * 2);
     ctx.fill();
   });
 
-  // Horarios no eixo horizontal
+  // Pontos da corrente
+  dados.forEach((medicao, i) => {
+    const x = calcularX(i);
+    const y = calcularY(Number(medicao.corrente_l1), minA, maxA);
+
+    ctx.fillStyle = "#f5bd45";
+    ctx.beginPath();
+    ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Horários
   ctx.fillStyle = "#8493a9";
   ctx.font = "10px Arial";
   ctx.textAlign = "center";
 
-  const primeiro = dados[0];
-  const ultimo = dados[dados.length - 1];
-
   ctx.fillText(
-    formatarHorario(primeiro.criado_em),
+    formatarHorario(dados[0].criado_em),
     esquerda,
     h - 5
   );
 
   if (dados.length > 1) {
     ctx.fillText(
-      formatarHorario(ultimo.criado_em),
+      formatarHorario(dados[dados.length - 1].criado_em),
       direita,
       h - 5
     );
@@ -767,7 +825,7 @@ async function buscarMedicoes() {
 
       elementos.chartInfo.textContent =
         "Exibindo " + medicoes.length +
-        " medições armazenadas no Supabase.";
+        " medições recentes.";
 
     } else {
 
@@ -776,7 +834,7 @@ async function buscarMedicoes() {
       atualizarStatusConexao(null);
 
       elementos.chartInfo.textContent =
-        "Nenhuma medição encontrada no banco de dados.";
+        "Nenhuma medição encontrada.";
     }
 
     desenharGrafico();
