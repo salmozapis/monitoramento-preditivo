@@ -4,14 +4,11 @@ export default async function handler(req, res) {
 
   const token = req.headers.authorization;
 
-  if (
-    !process.env.DEVICE_TOKEN ||
-    token !== `Bearer ${process.env.DEVICE_TOKEN}`
-  ) {
-    return res.status(401).json({
-      erro: "Nao autorizado"
-    });
-  }
+if (token !== `Bearer ${process.env.DEVICE_TOKEN}`) {
+  return res.status(401).json({
+    erro: "Nao autorizado"
+  });
+}
 
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SECRET_KEY;
