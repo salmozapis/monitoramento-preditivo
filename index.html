@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Motor Monitor | Industrial Dashboard</title>
+
 <style>
 :root {
   --bg:#090e17;
@@ -18,103 +19,288 @@
   --red:#ff5265;
   --blue:#46a5ff;
 }
+
 *{box-sizing:border-box}
+
 body{
-  margin:0;background:var(--bg);color:var(--text);
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
   font-family:Arial,Helvetica,sans-serif;
 }
+
 header{
-  height:76px;padding:0 5%;display:flex;align-items:center;
-  justify-content:space-between;border-bottom:1px solid var(--border);
+  min-height:76px;
+  padding:0 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
   background:#0d1420;
+  gap:15px;
 }
-.logo{font-size:19px;font-weight:800;letter-spacing:1px}
+
+.logo{
+  font-size:19px;
+  font-weight:800;
+  letter-spacing:1px
+}
+
 .logo span{color:var(--green)}
-.header-right{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:13px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--yellow);margin-right:7px}
-main{max-width:1400px;margin:auto;padding:35px 5%}
+
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  color:var(--muted);
+  font-size:13px;
+  flex-wrap:wrap;
+}
+
+.dot{
+  display:inline-block;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--yellow);
+  margin-right:7px;
+}
+
+.dot.online{background:var(--green)}
+.dot.offline{background:var(--red)}
+.dot.waiting{background:var(--yellow)}
+
+main{
+  max-width:1400px;
+  margin:auto;
+  padding:35px 5%;
+}
+
 .top{
- display:flex;justify-content:space-between;align-items:center;
- margin-bottom:28px;gap:15px;flex-wrap:wrap
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:28px;
+  gap:15px;
+  flex-wrap:wrap
 }
+
 h1{font-size:25px;margin:0 0 8px}
-.subtitle{color:var(--muted);font-size:13px}
+
+.subtitle{
+  color:var(--muted);
+  font-size:13px
+}
+
 .status{
- background:#17251f;border:1px solid #24533f;color:var(--green);
- padding:10px 14px;border-radius:8px;font-size:12px;font-weight:bold
+  background:#17251f;
+  border:1px solid #24533f;
+  color:var(--green);
+  padding:10px 14px;
+  border-radius:8px;
+  font-size:12px;
+  font-weight:bold
 }
-.section-title{font-size:13px;color:var(--muted);letter-spacing:1.5px;margin:28px 0 14px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+.status.offline{
+  background:#2a1820;
+  border-color:#63303b;
+  color:var(--red)
+}
+
+.status.waiting{
+  background:#2b2518;
+  border-color:#62502a;
+  color:var(--yellow)
+}
+
+.section-title{
+  font-size:13px;
+  color:var(--muted);
+  letter-spacing:1.5px;
+  margin:28px 0 14px
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px
+}
+
 .card{
- background:var(--panel);border:1px solid var(--border);
- border-radius:12px;padding:22px;min-height:165px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:22px;
+  min-height:165px;
 }
-.card-head{display:flex;justify-content:space-between;align-items:center}
-.card-label{font-size:13px;color:var(--muted)}
+
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center
+}
+
+.card-label{
+  font-size:13px;
+  color:var(--muted)
+}
+
 .icon{font-size:20px}
-.value{font-size:35px;font-weight:700;margin:22px 0 8px}
-.unit{font-size:15px;color:var(--muted);font-weight:normal}
-.card-foot{font-size:11px;color:var(--muted)}
+
+.value{
+  font-size:35px;
+  font-weight:700;
+  margin:22px 0 8px
+}
+
+.unit{
+  font-size:15px;
+  color:var(--muted);
+  font-weight:normal
+}
+
+.card-foot{
+  font-size:11px;
+  color:var(--muted)
+}
+
 .green{color:var(--green)}
 .blue{color:var(--blue)}
 .yellow{color:var(--yellow)}
 .red{color:var(--red)}
-.grid-bottom{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+
+.grid-bottom{
+  display:grid;
+  grid-template-columns:1.5fr 1fr;
+  gap:16px
+}
+
 .panel{
- background:var(--panel);border:1px solid var(--border);
- border-radius:12px;padding:22px;min-width:0
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:22px;
+  min-width:0
 }
-.panel h3{font-size:14px;margin:0 0 20px}
-.chart{height:210px;position:relative}
-canvas{width:100%;height:100%}
+
+.panel h3{
+  font-size:14px;
+  margin:0 0 20px
+}
+
+.chart{
+  height:210px;
+  position:relative
+}
+
+canvas{
+  width:100%;
+  height:100%
+}
+
 .info-row{
- display:flex;justify-content:space-between;padding:15px 0;
- border-bottom:1px solid var(--border);font-size:13px
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 0;
+  border-bottom:1px solid var(--border);
+  font-size:13px
 }
+
 .info-row:last-child{border:0}
+
 .info-row span:first-child{color:var(--muted)}
+
+.info-row strong{text-align:right}
+
 .alert{
- margin-top:16px;background:#17251f;border:1px solid #24533f;
- padding:15px;border-radius:9px;font-size:12px;color:var(--green)
+  margin-top:16px;
+  background:#17251f;
+  border:1px solid #24533f;
+  padding:15px;
+  border-radius:9px;
+  font-size:12px;
+  color:var(--green)
 }
-footer{text-align:center;color:#64748b;font-size:11px;padding:25px}
+
+.alert.offline{
+  background:#2a1820;
+  border-color:#63303b;
+  color:var(--red)
+}
+
+.alert.warning{
+  background:#2b2518;
+  border-color:#62502a;
+  color:var(--yellow)
+}
+
+footer{
+  text-align:center;
+  color:#64748b;
+  font-size:11px;
+  padding:25px
+}
+
 @media(max-width:800px){
- .cards{grid-template-columns:1fr}
- .grid-bottom{grid-template-columns:1fr}
- header{padding:0 20px}
- main{padding:25px 18px}
- .value{font-size:31px}
+  .cards{grid-template-columns:1fr}
+  .grid-bottom{grid-template-columns:1fr}
+  header{padding:18px 20px}
+  main{padding:25px 18px}
+  .value{font-size:31px}
 }
 </style>
 </head>
+
 <body>
+
 <header>
   <div class="logo">MOTOR<span>MONITOR</span></div>
+
   <div class="header-right">
     <span>ESP32 · DISPOSITIVO 01</span>
-    <span><i class="dot"></i>AGUARDANDO DADOS</span>
+    <span>
+      <i class="dot waiting" id="headerDot"></i>
+      <span id="headerConnection">AGUARDANDO DADOS</span>
+    </span>
   </div>
 </header>
 
 <main>
+
   <div class="top">
     <div>
       <h1>Monitoramento do motor</h1>
-      <div class="subtitle">Painel de supervisão industrial · Sistema em desenvolvimento</div>
+      <div class="subtitle">
+        Painel de supervisão industrial · Dados recebidos do ESP32
+      </div>
     </div>
-    <div class="status"><i class="dot"></i> SISTEMA INICIALIZADO</div>
+
+    <div class="status waiting" id="systemStatus">
+      <i class="dot waiting" id="systemDot"></i>
+      AGUARDANDO DADOS
+    </div>
   </div>
 
   <div class="section-title">MONITORAMENTO EM TEMPO REAL</div>
 
   <div class="cards">
+
     <div class="card">
       <div class="card-head">
         <span class="card-label">TENSÃO ELÉTRICA L1</span>
         <span class="icon blue">ϟ</span>
       </div>
-      <div class="value blue">-- <span class="unit">V</span></div>
-      <div class="card-foot">Aguardando leitura do sensor</div>
+
+      <div class="value blue">
+        <span id="voltageValue">--</span>
+        <span class="unit">V</span>
+      </div>
+
+      <div class="card-foot" id="voltageFoot">
+        Aguardando leitura do sensor
+      </div>
     </div>
 
     <div class="card">
@@ -122,8 +308,15 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:25px}
         <span class="card-label">CORRENTE ELÉTRICA L1</span>
         <span class="icon green">∿</span>
       </div>
-      <div class="value green">-- <span class="unit">A</span></div>
-      <div class="card-foot">Aguardando leitura do sensor</div>
+
+      <div class="value green">
+        <span id="currentValue">--</span>
+        <span class="unit">A</span>
+      </div>
+
+      <div class="card-foot" id="currentFoot">
+        Aguardando leitura do sensor
+      </div>
     </div>
 
     <div class="card">
@@ -131,68 +324,493 @@ footer{text-align:center;color:#64748b;font-size:11px;padding:25px}
         <span class="card-label">TEMPERATURA</span>
         <span class="icon yellow">♨</span>
       </div>
-      <div class="value yellow">-- <span class="unit">°C</span></div>
-      <div class="card-foot">Aguardando leitura do sensor</div>
+
+      <div class="value yellow">
+        <span id="temperatureValue">--</span>
+        <span class="unit">°C</span>
+      </div>
+
+      <div class="card-foot" id="temperatureFoot">
+        Aguardando leitura do sensor
+      </div>
     </div>
+
   </div>
 
   <div class="section-title">ANÁLISE E ESTADO DO EQUIPAMENTO</div>
 
   <div class="grid-bottom">
+
     <div class="panel">
-      <h3>Histórico de medições</h3>
+      <h3>Histórico de tensão L1</h3>
+
       <div class="chart">
         <canvas id="chart"></canvas>
       </div>
-      <div class="card-foot">Os gráficos serão alimentados pelas medições armazenadas no Supabase.</div>
+
+      <div class="card-foot" id="chartInfo">
+        Aguardando medições armazenadas no Supabase.
+      </div>
     </div>
 
     <div class="panel">
       <h3>Estado do equipamento</h3>
-      <div class="info-row"><span>Motor</span><strong>AGUARDANDO</strong></div>
-      <div class="info-row"><span>Conexão ESP32</span><strong class="yellow">PENDENTE</strong></div>
-      <div class="info-row"><span>Temperatura</span><strong class="yellow">SEM LEITURA</strong></div>
-      <div class="info-row"><span>Última atualização</span><strong>--:--:--</strong></div>
-      <div class="alert">● Painel criado. Aguardando integração com o ESP32.</div>
+
+      <div class="info-row">
+        <span>Motor</span>
+        <strong id="motorStatus">AGUARDANDO</strong>
+      </div>
+
+      <div class="info-row">
+        <span>Conexão ESP32</span>
+        <strong id="connectionStatus" class="yellow">PENDENTE</strong>
+      </div>
+
+      <div class="info-row">
+        <span>Temperatura</span>
+        <strong id="temperatureStatus" class="yellow">SEM LEITURA</strong>
+      </div>
+
+      <div class="info-row">
+        <span>Última atualização</span>
+        <strong id="lastUpdate">--:--:--</strong>
+      </div>
+
+      <div class="alert warning" id="systemMessage">
+        ● Aguardando a primeira medição do ESP32.
+      </div>
     </div>
+
   </div>
+
 </main>
 
-<footer>MOTORMONITOR · SISTEMA DE MONITORAMENTO INDUSTRIAL</footer>
+<footer>
+  MOTORMONITOR · SISTEMA DE MONITORAMENTO INDUSTRIAL
+</footer>
 
 <script>
+
+// =====================================================
+// CONFIGURACAO
+// =====================================================
+
+const API_URL = "/api/medicoes";
+const INTERVALO_ATUALIZACAO = 5000;
+const TEMPO_LIMITE_CONEXAO = 30000;
+
+let medicoes = [];
+let ultimaMedicao = null;
+
+// =====================================================
+// ELEMENTOS DO DASHBOARD
+// =====================================================
+
+const elementos = {
+  voltage: document.getElementById("voltageValue"),
+  current: document.getElementById("currentValue"),
+  temperature: document.getElementById("temperatureValue"),
+
+  voltageFoot: document.getElementById("voltageFoot"),
+  currentFoot: document.getElementById("currentFoot"),
+  temperatureFoot: document.getElementById("temperatureFoot"),
+
+  motor: document.getElementById("motorStatus"),
+  connection: document.getElementById("connectionStatus"),
+  temperatureStatus: document.getElementById("temperatureStatus"),
+  lastUpdate: document.getElementById("lastUpdate"),
+
+  headerConnection: document.getElementById("headerConnection"),
+  headerDot: document.getElementById("headerDot"),
+
+  systemStatus: document.getElementById("systemStatus"),
+  systemDot: document.getElementById("systemDot"),
+  systemMessage: document.getElementById("systemMessage"),
+
+  chartInfo: document.getElementById("chartInfo")
+};
+
+// =====================================================
+// FORMATACAO
+// =====================================================
+
+function formatarNumero(valor, casas) {
+  if (valor === null || valor === undefined ||
+      !Number.isFinite(Number(valor))) {
+    return "--";
+  }
+
+  return Number(valor).toFixed(casas);
+}
+
+function formatarHorario(data) {
+  if (!data) return "--:--:--";
+
+  return new Date(data).toLocaleTimeString("pt-BR");
+}
+
+// =====================================================
+// ATUALIZAR INDICADORES
+// =====================================================
+
+function atualizarIndicadores(medicao) {
+
+  elementos.voltage.textContent =
+    formatarNumero(medicao.tensao_l1, 2);
+
+  elementos.current.textContent =
+    formatarNumero(medicao.corrente_l1, 3);
+
+  if (medicao.temperatura === null ||
+      medicao.temperatura === undefined) {
+
+    elementos.temperature.textContent = "--";
+    elementos.temperatureFoot.textContent = "Sensor sem leitura";
+
+  } else {
+
+    elementos.temperature.textContent =
+      formatarNumero(medicao.temperatura, 1);
+
+    elementos.temperatureFoot.textContent =
+      "Última leitura recebida";
+  }
+
+  elementos.voltageFoot.textContent = "Última leitura recebida";
+  elementos.currentFoot.textContent = "Última leitura recebida";
+
+  elementos.lastUpdate.textContent =
+    formatarHorario(medicao.criado_em);
+
+  // Estado da temperatura
+  const estadoTemp = medicao.estado_temperatura || "SEM LEITURA";
+
+  elementos.temperatureStatus.textContent = estadoTemp;
+
+  elementos.temperatureStatus.className = "";
+
+  if (estadoTemp === "CRITICO") {
+    elementos.temperatureStatus.classList.add("red");
+  } else if (estadoTemp === "ALERTA") {
+    elementos.temperatureStatus.classList.add("yellow");
+  } else if (estadoTemp === "NORMAL") {
+    elementos.temperatureStatus.classList.add("green");
+  } else {
+    elementos.temperatureStatus.classList.add("yellow");
+  }
+
+  // Estado de funcionamento baseado na corrente medida
+  const corrente = Number(medicao.corrente_l1);
+
+  if (Number.isFinite(corrente) && corrente >= 0.10) {
+    elementos.motor.textContent = "CORRENTE DETECTADA";
+    elementos.motor.className = "green";
+  } else {
+    elementos.motor.textContent = "SEM CORRENTE";
+    elementos.motor.className = "yellow";
+  }
+}
+
+// =====================================================
+// STATUS DA CONEXAO
+// =====================================================
+
+function atualizarStatusConexao(medicao) {
+
+  if (!medicao || !medicao.criado_em) {
+    definirStatus("waiting", "AGUARDANDO DADOS");
+    elementos.connection.textContent = "PENDENTE";
+    elementos.connection.className = "yellow";
+    elementos.systemMessage.textContent =
+      "● Aguardando a primeira medição do ESP32.";
+    elementos.systemMessage.className = "alert warning";
+    return;
+  }
+
+  const horarioMedicao = new Date(medicao.criado_em).getTime();
+  const idade = Date.now() - horarioMedicao;
+
+  if (!Number.isFinite(horarioMedicao) ||
+      idade > TEMPO_LIMITE_CONEXAO) {
+
+    definirStatus("offline", "SEM COMUNICACAO RECENTE");
+
+    elementos.connection.textContent = "SEM COMUNICACAO";
+    elementos.connection.className = "red";
+
+    elementos.systemMessage.textContent =
+      "● Não há medições recentes do ESP32.";
+
+    elementos.systemMessage.className = "alert offline";
+
+  } else {
+
+    definirStatus("online", "ESP32 CONECTADO");
+
+    elementos.connection.textContent = "CONECTADO";
+    elementos.connection.className = "green";
+
+    elementos.systemMessage.textContent =
+      "● Dados recebidos e armazenados no Supabase.";
+
+    elementos.systemMessage.className = "alert";
+  }
+}
+
+function definirStatus(tipo, texto) {
+
+  elementos.headerConnection.textContent = texto;
+
+  elementos.headerDot.className = "dot " + tipo;
+  elementos.systemDot.className = "dot " + tipo;
+
+  elementos.systemStatus.className = "status " + tipo;
+
+  if (tipo === "online") {
+    elementos.systemStatus.innerHTML =
+      '<i class="dot online"></i> SISTEMA CONECTADO';
+  } else if (tipo === "offline") {
+    elementos.systemStatus.innerHTML =
+      '<i class="dot offline"></i> SEM COMUNICAÇÃO';
+  } else {
+    elementos.systemStatus.innerHTML =
+      '<i class="dot waiting"></i> AGUARDANDO DADOS';
+  }
+}
+
+// =====================================================
+// GRAFICO DE HISTORICO DE TENSAO
+// =====================================================
+
 const canvas = document.getElementById("chart");
 const ctx = canvas.getContext("2d");
 
-function drawChart(){
+function desenharGrafico() {
+
   const rect = canvas.getBoundingClientRect();
   const ratio = window.devicePixelRatio || 1;
+
   canvas.width = rect.width * ratio;
   canvas.height = rect.height * ratio;
-  ctx.scale(ratio,ratio);
 
-  const w=rect.width, h=rect.height;
-  ctx.clearRect(0,0,w,h);
-  ctx.strokeStyle="#263449";
-  ctx.lineWidth=1;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-  for(let i=0;i<5;i++){
-    let y=15+i*(h-30)/4;
-    ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-8,y);ctx.stroke();
+  const w = rect.width;
+  const h = rect.height;
+
+  ctx.clearRect(0, 0, w, h);
+
+  const esquerda = 42;
+  const direita = w - 10;
+  const topo = 15;
+  const baixo = h - 25;
+
+  const largura = direita - esquerda;
+  const altura = baixo - topo;
+
+  // Grade
+  ctx.strokeStyle = "#263449";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i < 5; i++) {
+    const y = topo + i * altura / 4;
+
+    ctx.beginPath();
+    ctx.moveTo(esquerda, y);
+    ctx.lineTo(direita, y);
+    ctx.stroke();
   }
 
-  ctx.fillStyle="#8493a9";
-  ctx.font="10px Arial";
-  ["100%","75%","50%","25%","0%"].forEach((v,i)=>{
-    ctx.fillText(v,2,19+i*(h-30)/4);
+  const dados = medicoes
+    .filter(m => Number.isFinite(Number(m.tensao_l1)))
+    .slice()
+    .reverse();
+
+  if (dados.length === 0) {
+
+    ctx.fillStyle = "#8493a9";
+    ctx.font = "11px Arial";
+    ctx.fillText(
+      "Aguardando dados...",
+      Math.max(5, w / 2 - 48),
+      h / 2
+    );
+
+    return;
+  }
+
+  const valores = dados.map(m => Number(m.tensao_l1));
+
+  let minimo = Math.min(...valores);
+  let maximo = Math.max(...valores);
+
+  if (minimo === maximo) {
+    minimo -= 5;
+    maximo += 5;
+  } else {
+    const margem = (maximo - minimo) * 0.15;
+    minimo -= margem;
+    maximo += margem;
+  }
+
+  // Valores do eixo vertical
+  ctx.fillStyle = "#8493a9";
+  ctx.font = "10px Arial";
+  ctx.textAlign = "right";
+
+  for (let i = 0; i < 5; i++) {
+    const valor = maximo - i * (maximo - minimo) / 4;
+    const y = topo + i * altura / 4;
+
+    ctx.fillText(valor.toFixed(1) + " V", esquerda - 6, y + 3);
+  }
+
+  // Linha do grafico
+  ctx.strokeStyle = "#46a5ff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+
+  dados.forEach((medicao, i) => {
+
+    const x = dados.length === 1
+      ? esquerda + largura / 2
+      : esquerda + i * largura / (dados.length - 1);
+
+    const valor = Number(medicao.tensao_l1);
+
+    const y = baixo -
+      ((valor - minimo) / (maximo - minimo)) * altura;
+
+    if (i === 0) {
+      ctx.moveTo(x, y);
+    } else {
+      ctx.lineTo(x, y);
+    }
   });
 
-  ctx.fillStyle="#8493a9";
-  ctx.font="11px Arial";
-  ctx.fillText("Aguardando dados...",w/2-48,h/2);
+  ctx.stroke();
+
+  // Pontos
+  dados.forEach((medicao, i) => {
+
+    const x = dados.length === 1
+      ? esquerda + largura / 2
+      : esquerda + i * largura / (dados.length - 1);
+
+    const valor = Number(medicao.tensao_l1);
+
+    const y = baixo -
+      ((valor - minimo) / (maximo - minimo)) * altura;
+
+    ctx.fillStyle = "#46a5ff";
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Horarios no eixo horizontal
+  ctx.fillStyle = "#8493a9";
+  ctx.font = "10px Arial";
+  ctx.textAlign = "center";
+
+  const primeiro = dados[0];
+  const ultimo = dados[dados.length - 1];
+
+  ctx.fillText(
+    formatarHorario(primeiro.criado_em),
+    esquerda,
+    h - 5
+  );
+
+  if (dados.length > 1) {
+    ctx.fillText(
+      formatarHorario(ultimo.criado_em),
+      direita,
+      h - 5
+    );
+  }
+
+  ctx.textAlign = "left";
 }
-drawChart();
-window.addEventListener("resize",drawChart);
+
+// =====================================================
+// CONSULTAR API
+// =====================================================
+
+async function buscarMedicoes() {
+
+  try {
+
+    const resposta = await fetch(API_URL, {
+      method: "GET",
+      cache: "no-store"
+    });
+
+    if (!resposta.ok) {
+      throw new Error("Erro HTTP " + resposta.status);
+    }
+
+    const dados = await resposta.json();
+
+    if (!Array.isArray(dados)) {
+      throw new Error("Resposta inesperada da API");
+    }
+
+    medicoes = dados;
+
+    if (medicoes.length > 0) {
+
+      ultimaMedicao = medicoes[0];
+
+      atualizarIndicadores(ultimaMedicao);
+      atualizarStatusConexao(ultimaMedicao);
+
+      elementos.chartInfo.textContent =
+        "Exibindo " + medicoes.length +
+        " medições armazenadas no Supabase.";
+
+    } else {
+
+      ultimaMedicao = null;
+
+      atualizarStatusConexao(null);
+
+      elementos.chartInfo.textContent =
+        "Nenhuma medição encontrada no banco de dados.";
+    }
+
+    desenharGrafico();
+
+  } catch (erro) {
+
+    console.error("Erro ao buscar medições:", erro);
+
+    definirStatus("offline", "ERRO DE CONSULTA");
+
+    elementos.systemMessage.textContent =
+      "● Não foi possível consultar os dados. Verifique a API.";
+
+    elementos.systemMessage.className = "alert offline";
+
+    elementos.connection.textContent = "ERRO NA CONSULTA";
+    elementos.connection.className = "red";
+  }
+}
+
+// =====================================================
+// INICIALIZACAO
+// =====================================================
+
+buscarMedicoes();
+
+setInterval(
+  buscarMedicoes,
+  INTERVALO_ATUALIZACAO
+);
+
+window.addEventListener("resize", desenharGrafico);
+
 </script>
+
 </body>
 </html>
